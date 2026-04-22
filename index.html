@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你是火影忍者中的哪位忍者？</title>
+<style>
+:root {
+  --ink: #1a1a2e;
+  --muted: #555770;
+  --paper: #f8f6f0;
+  --panel: #ffffff;
+  --line: #d4d0c8;
+  --accent: #e63946;
+  --accent-dark: #b52d38;
+  --gold: #e9c46a;
+  --navy: #264653;
+  --teal: #2a9d8f;
+  --orange: #f4a261;
+  --shadow: 0 16px 42px rgba(26,26,46,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background: linear-gradient(135deg, #f8f6f0 0%, #ede8df 50%, #e8e0d4 100%);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+.app-shell { min-height: 100vh; }
+
+.view { display: none; min-height: 100vh; padding: 40px 20px; }
+.view.is-active { display: grid; align-items: center; }
+
+.section-inner { width: min(780px, 100%); margin: 0 auto; }
+
+/* ===== 首页 ===== */
+.intro-layout { padding: 32px 0; text-align: center; }
+
+.konoha-symbol {
+  width: 80px; height: 80px; margin: 0 auto 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; color: #fff;
+  box-shadow: 0 4px 20px rgba(230,57,70,0.3);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 680px;
+  margin: 0 auto 16px;
+  font-size: 40px;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.intro-text {
+  max-width: 560px;
+  margin: 0 auto 28px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.primary-button, .secondary-button {
+  min-height: 48px;
+  border-radius: 10px;
+  padding: 14px 32px;
+  border: none;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: all 0.2s;
+}
+
+.primary-button {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 4px 16px rgba(230,57,70,0.3);
+}
+.primary-button:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(230,57,70,0.4); }
+
+.secondary-button {
+  color: var(--navy);
+  background: transparent;
+  border: 2px solid var(--navy);
+}
+.secondary-button:hover { color: #fff; background: var(--navy); }
+
+/* ===== 答题页 ===== */
+.quiz-layout { padding: 32px 0; }
+
+.progress-row { margin-bottom: 20px; }
+
+.progress-text {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--accent), var(--orange));
+  transition: width 0.4s ease;
+}
+
+.quiz-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.question-text {
+  margin: 0 0 24px;
+  font-size: 20px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.options-list { display: grid; gap: 14px; }
+
+.option-button {
+  width: 100%;
+  padding: 16px 20px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--panel);
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: all 0.2s;
+  overflow-wrap: anywhere;
+}
+
+.option-button:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px rgba(230,57,70,0.12);
+  transform: translateX(4px);
+}
+
+.option-button.is-selected {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 4px 20px rgba(230,57,70,0.25);
+}
+
+.answer-hint {
+  min-height: 24px;
+  margin: 16px 0 0;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.primary-button:disabled, .secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* ===== 计算过渡页 ===== */
+.center-layout {
+  text-align: center;
+  padding: 32px 0;
+}
+
+.loading-spinner {
+  width: 60px; height: 60px;
+  margin: 0 auto 24px;
+  border: 4px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== 结果页 ===== */
+.result-layout { padding: 28px 0; }
+
+.result-block {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+#primaryResult { padding-top: 0; border-top: none; }
+
+.result-hero {
+  text-align: center;
+  padding: 32px 0;
+  background: linear-gradient(135deg, rgba(38,70,83,0.05), rgba(42,157,143,0.08));
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+
+.result-icon {
+  width: 72px; height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.result-subtitle {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.result-name {
+  margin: 0 0 8px;
+  font-size: 36px;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.result-tagline {
+  margin: 0;
+  font-size: 16px;
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.result-block h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--navy);
+}
+
+.result-block p, .result-block li {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tag-list span {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.analysis-text {
+  margin: 0 0 14px;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.proof-list {
+  margin: 12px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.proof-list li {
+  position: relative;
+  padding-left: 24px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.proof-list li::before {
+  content: "\25B6";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-size: 10px;
+  top: 4px;
+}
+
+.score-list { display: grid; gap: 14px; }
+
+.score-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.score-label span:first-child { color: var(--ink); font-weight: 600; }
+.score-label span:last-child { color: var(--muted); font-weight: 700; }
+
+.score-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--line);
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--teal), var(--navy));
+  transition: width 0.8s ease;
+}
+
+.match-list { display: grid; gap: 14px; }
+
+.match-item {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.match-item .match-name {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.match-item p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.copy-status {
+  min-height: 24px;
+  margin: 8px 0 0;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 640px) {
+  .view { padding: 24px 16px; }
+  .intro-layout, .quiz-layout, .center-layout, .result-layout { padding: 18px 0; }
+  h1 { font-size: 28px; }
+  .quiz-title { font-size: 16px; }
+  .question-text { font-size: 17px; }
+  .button-row { flex-direction: column; gap: 10px; }
+  .primary-button, .secondary-button { width: 100%; }
+  .result-name { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<main class="app-shell">
+
+  <!-- ===== 首页 ===== -->
+  <section id="homeView" class="view is-active" aria-labelledby="homeTitle">
+    <div class="section-inner intro-layout">
+      <div class="konoha-symbol">&#9775;</div>
+      <p class="eyebrow">忍者性格测试</p>
+      <h1 id="homeTitle">你是火影忍者中的哪位忍者？</h1>
+      <p class="intro-text">20 道题目，看看你在忍者的世界里更像哪位人物。结果仅供趣味解读，适合轻松测一测。</p>
+      <button id="startButton" class="primary-button" type="button">开始测试</button>
+    </div>
+  </section>
+
+  <!-- ===== 答题页 ===== -->
+  <section id="quizView" class="view" aria-labelledby="quizTitle">
+    <div class="section-inner quiz-layout">
+      <div class="progress-row">
+        <p id="questionProgress" class="progress-text">1 / 20</p>
+        <div class="progress-track"><div id="progressBar" class="progress-bar" style="width:5%"></div></div>
+      </div>
+      <p id="quizTitle" class="quiz-title">第 1 题</p>
+      <p id="questionText" class="question-text"></p>
+      <div id="optionsList" class="options-list"></div>
+      <p id="answerHint" class="answer-hint" role="status" aria-live="polite"></p>
+      <div class="button-row">
+        <button id="prevButton" class="secondary-button" type="button">上一题</button>
+        <button id="nextButton" class="primary-button" type="button">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 计算过渡页 ===== -->
+  <section id="calculatingView" class="view" aria-labelledby="calculatingTitle">
+    <div class="section-inner center-layout">
+      <div class="loading-spinner"></div>
+      <p class="eyebrow">正在结印</p>
+      <h2 id="calculatingTitle" style="margin:0 0 12px;font-size:24px;">正在根据你的选择匹配忍者</h2>
+      <p class="intro-text">忍者的世界，性格即命运……</p>
+    </div>
+  </section>
+
+  <!-- ===== 结果页 ===== -->
+  <section id="resultView" class="view" aria-labelledby="resultTitle">
+    <div class="section-inner result-layout">
+      <div id="primaryResult" class="result-block">
+        <div class="result-hero">
+          <div id="resultIcon" class="result-icon"></div>
+          <p class="result-subtitle">你的忍者性格是</p>
+          <h2 id="resultTitle" class="result-name"></h2>
+          <p id="resultTagline" class="result-tagline"></p>
+        </div>
+      </div>
+      <div id="tagBlock" class="result-block">
+        <h3>性格标签</h3>
+        <div id="tagList" class="tag-list"></div>
+      </div>
+      <div id="resultDescription" class="result-block">
+        <h3>性格解读</h3>
+        <p id="descText" class="analysis-text"></p>
+      </div>
+      <div id="resultProof" class="result-block">
+        <h3>行为印证</h3>
+        <ul id="proofList" class="proof-list"></ul>
+      </div>
+      <div id="scoreSummary" class="result-block">
+        <h3>维度分数</h3>
+        <div id="scoreList" class="score-list"></div>
+      </div>
+      <div id="secondaryMatches" class="result-block">
+        <h3>相近忍者</h3>
+        <div id="matchList" class="match-list"></div>
+      </div>
+      <div class="button-row">
+        <button id="restartButton" class="secondary-button" type="button">重新测试</button>
+        <button id="copyResultButton" class="primary-button" type="button">复制结果</button>
+      </div>
+      <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ===== 题目数据 =====
+// 每道题有4个选项，每个选项对5个维度加分
+// 维度：action(行动), value(价值), social(社交), approach(处事), drive(动力)
+// 每个维度取值0~20，选项加分1~4
+
+const questions = [
+  {
+    text: "你在执行任务时遭遇强敌，你会怎么做？",
+    options: [
+      { text: "直接冲上去，不管三七二十一先打再说！", scores: { action:4, value:2, social:1, approach:1, drive:3 } },
+      { text: "冷静分析对方的弱点，制定战术后再行动", scores: { action:1, value:3, social:2, approach:4, drive:2 } },
+      { text: "先保护队友撤退，自己留下来断后", scores: { action:2, value:4, social:3, approach:2, drive:4 } },
+      { text: "观察局势，寻找最安全的解决方案", scores: { action:1, value:1, social:2, approach:3, drive:1 } }
+    ]
+  },
+  {
+    text: "最好的朋友突然与你为敌，你会？",
+    options: [
+      { text: "无论如何都要把他带回来，绝不放弃", scores: { action:3, value:4, social:4, approach:1, drive:4 } },
+      { text: "尊重他的选择，但会默默守护", scores: { action:1, value:3, social:2, approach:3, drive:2 } },
+      { text: "冷静下来，找出他叛变的原因", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "努力变强，让他不得不正视我", scores: { action:2, value:1, social:1, approach:2, drive:4 } }
+    ]
+  },
+  {
+    text: "面对一个无法完成的挑战，你的反应是？",
+    options: [
+      { text: "「才不是无法完成！」用蛮力也要突破", scores: { action:4, value:2, social:1, approach:1, drive:4 } },
+      { text: "用比常人多百倍的努力去弥补差距", scores: { action:3, value:2, social:1, approach:2, drive:4 } },
+      { text: "寻找替代方案，不一定要正面硬刚", scores: { action:1, value:2, social:2, approach:4, drive:1 } },
+      { text: "先确保自己的安全，再想办法", scores: { action:1, value:1, social:2, approach:3, drive:1 } }
+    ]
+  },
+  {
+    text: "你如何看待「规则」？",
+    options: [
+      { text: "规则是人定的，该打破时就打破", scores: { action:3, value:2, social:2, approach:1, drive:3 } },
+      { text: "规则是为了保护大家，应该遵守", scores: { action:1, value:3, social:3, approach:3, drive:2 } },
+      { text: "规则有它的道理，但特殊情况可以灵活处理", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "规则太麻烦了，能躲就躲", scores: { action:1, value:1, social:1, approach:2, drive:1 } }
+    ]
+  },
+  {
+    text: "团队执行任务时，你通常扮演什么角色？",
+    options: [
+      { text: "冲在最前面的那个，给大家开路", scores: { action:4, value:2, social:3, approach:1, drive:3 } },
+      { text: "在后方制定策略，指挥大家行动", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "默默守护队友安全的人", scores: { action:1, value:4, social:3, approach:3, drive:3 } },
+      { text: "独自行动的那个人，我信不过别人", scores: { action:2, value:1, social:1, approach:2, drive:3 } }
+    ]
+  },
+  {
+    text: "你最不能忍受什么？",
+    options: [
+      { text: "背叛同伴的人", scores: { action:3, value:4, social:4, approach:1, drive:3 } },
+      { text: "自己的软弱和无能为力", scores: { action:2, value:1, social:1, approach:2, drive:4 } },
+      { text: "不公平的待遇和偏见", scores: { action:3, value:3, social:2, approach:2, drive:3 } },
+      { text: "被人轻视和低估", scores: { action:2, value:2, social:1, approach:2, drive:4 } }
+    ]
+  },
+  {
+    text: "你更倾向于什么样的成长方式？",
+    options: [
+      { text: "在实战中不断突破，经历越多越强", scores: { action:4, value:2, social:2, approach:1, drive:4 } },
+      { text: "日复一日地刻苦训练，水滴石穿", scores: { action:3, value:2, social:1, approach:3, drive:4 } },
+      { text: "广泛学习各种知识和技能，全面发展", scores: { action:1, value:3, social:2, approach:4, drive:2 } },
+      { text: "跟随名师指引，站在巨人的肩膀上", scores: { action:1, value:2, social:3, approach:3, drive:2 } }
+    ]
+  },
+  {
+    text: "深夜一个人独处时，你在想什么？",
+    options: [
+      { text: "明天的拉面吃什么……啊不，明天的训练！", scores: { action:3, value:2, social:2, approach:1, drive:3 } },
+      { text: "回想过去，思考自己是否走在正确的路上", scores: { action:1, value:3, social:1, approach:3, drive:2 } },
+      { text: "想着如何保护重要的人不受到伤害", scores: { action:1, value:4, social:3, approach:2, drive:3 } },
+      { text: "规划未来的目标和实现路径", scores: { action:1, value:1, social:1, approach:4, drive:3 } }
+    ]
+  },
+  {
+    text: "你对待「敌人」的态度是？",
+    options: [
+      { text: "没有永远的敌人，也许有一天能成为朋友", scores: { action:2, value:3, social:4, approach:2, drive:2 } },
+      { text: "敌人就是敌人，打败他为止", scores: { action:3, value:1, social:1, approach:1, drive:3 } },
+      { text: "了解敌人，才能更好地应对", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "只要不威胁到我在乎的人，可以共存", scores: { action:1, value:3, social:2, approach:3, drive:2 } }
+    ]
+  },
+  {
+    text: "你认为什么最重要？",
+    options: [
+      { text: "和伙伴之间的羁绊", scores: { action:3, value:4, social:4, approach:1, drive:3 } },
+      { text: "自身的力量和成长", scores: { action:2, value:1, social:1, approach:2, drive:4 } },
+      { text: "守护重要之人的决心", scores: { action:2, value:4, social:3, approach:3, drive:4 } },
+      { text: "内心的平静与自由", scores: { action:1, value:2, social:1, approach:3, drive:1 } }
+    ]
+  },
+  {
+    text: "你被别人误解时会怎么做？",
+    options: [
+      { text: "大声解释，让所有人听到我的真心", scores: { action:4, value:3, social:3, approach:1, drive:2 } },
+      { text: "用行动证明自己，比说一万句有用", scores: { action:3, value:2, social:1, approach:2, drive:3 } },
+      { text: "不在意别人的看法，自己清楚就好", scores: { action:1, value:1, social:1, approach:3, drive:2 } },
+      { text: "找个安静的地方慢慢消化情绪", scores: { action:1, value:2, social:1, approach:2, drive:1 } }
+    ]
+  },
+  {
+    text: "面对失败，你的第一反应是？",
+    options: [
+      { text: "「我才不会认输！」立刻站起来再战", scores: { action:4, value:2, social:1, approach:1, drive:4 } },
+      { text: "分析失败原因，确保下次不再犯", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "虽然很沮丧，但为了大家我必须继续", scores: { action:2, value:3, social:3, approach:2, drive:3 } },
+      { text: "独自承受，不想让任何人看到我的软弱", scores: { action:1, value:1, social:1, approach:2, drive:3 } }
+    ]
+  },
+  {
+    text: "你更欣赏哪种人？",
+    options: [
+      { text: "永不服输、敢于挑战命运的人", scores: { action:3, value:2, social:2, approach:1, drive:4 } },
+      { text: "默默付出、不求回报的人", scores: { action:1, value:4, social:3, approach:3, drive:3 } },
+      { text: "智慧超群、运筹帷幄的人", scores: { action:1, value:2, social:2, approach:4, drive:2 } },
+      { text: "坚韧隐忍、为大局牺牲的人", scores: { action:1, value:3, social:2, approach:3, drive:3 } }
+    ]
+  },
+  {
+    text: "如果你拥有一种忍术，你最想要？",
+    options: [
+      { text: "影分身之术——同时做很多事，永不停歇", scores: { action:4, value:2, social:3, approach:1, drive:3 } },
+      { text: "写轮眼——洞察一切，追求极致力量", scores: { action:2, value:1, social:1, approach:2, drive:4 } },
+      { text: "治愈术——治疗受伤的同伴", scores: { action:1, value:4, social:3, approach:2, drive:3 } },
+      { text: "影模仿术——用智慧控制局面", scores: { action:1, value:2, social:2, approach:4, drive:1 } }
+    ]
+  },
+  {
+    text: "你如何面对自己的过去？",
+    options: [
+      { text: "过去的痛苦让我更强大，我不逃避", scores: { action:3, value:2, social:1, approach:1, drive:4 } },
+      { text: "过去无法改变，但我可以选择未来", scores: { action:1, value:3, social:2, approach:3, drive:3 } },
+      { text: "带着过去的记忆，努力保护现在拥有的一切", scores: { action:1, value:4, social:3, approach:2, drive:3 } },
+      { text: "不常回忆过去，活在当下更实际", scores: { action:1, value:1, social:1, approach:3, drive:1 } }
+    ]
+  },
+  {
+    text: "你在压力最大的时候会怎样？",
+    options: [
+      { text: "反而更兴奋，压力就是我的燃料", scores: { action:4, value:2, social:2, approach:1, drive:4 } },
+      { text: "独处冷静，用理智化解焦虑", scores: { action:1, value:2, social:1, approach:4, drive:2 } },
+      { text: "想想在乎的人，就能重新振作", scores: { action:1, value:4, social:3, approach:2, drive:3 } },
+      { text: "一步一个脚印，把大事拆成小事", scores: { action:2, value:2, social:2, approach:3, drive:2 } }
+    ]
+  },
+  {
+    text: "你对「牺牲」的理解是？",
+    options: [
+      { text: "我不需要牺牲谁，我要保护所有人", scores: { action:3, value:4, social:4, approach:1, drive:3 } },
+      { text: "如果是为了大义，我可以承受牺牲", scores: { action:1, value:3, social:2, approach:3, drive:3 } },
+      { text: "牺牲是不得已的最后手段，要尽量避免", scores: { action:1, value:3, social:3, approach:4, drive:2 } },
+      { text: "比起牺牲，更重要的是找到不需要牺牲的方法", scores: { action:1, value:2, social:2, approach:4, drive:2 } }
+    ]
+  },
+  {
+    text: "你更喜欢和什么样的人相处？",
+    options: [
+      { text: "率真热情、说话直来直去的人", scores: { action:3, value:2, social:4, approach:1, drive:2 } },
+      { text: "安静但有深度、能理解我的人", scores: { action:1, value:2, social:1, approach:3, drive:2 } },
+      { text: "温柔体贴、关心他人的人", scores: { action:1, value:3, social:4, approach:2, drive:2 } },
+      { text: "聪明冷静、可以信赖的人", scores: { action:1, value:2, social:2, approach:4, drive:1 } }
+    ]
+  },
+  {
+    text: "如果你突然获得了巨大的力量，你会？",
+    options: [
+      { text: "立刻用它去帮助身边的人", scores: { action:4, value:3, social:4, approach:1, drive:3 } },
+      { text: "谨慎地试探和掌控这份力量", scores: { action:1, value:2, social:1, approach:3, drive:2 } },
+      { text: "用它来守护最重要的东西", scores: { action:2, value:4, social:3, approach:2, drive:3 } },
+      { text: "先弄清楚力量的来源和代价", scores: { action:1, value:2, social:2, approach:4, drive:1 } }
+    ]
+  },
+  {
+    text: "你认为一个真正的忍者最需要的品质是？",
+    options: [
+      { text: "永不放弃的忍道精神", scores: { action:3, value:2, social:2, approach:1, drive:4 } },
+      { text: "为了目标可以隐忍一切的决心", scores: { action:1, value:2, social:1, approach:3, drive:4 } },
+      { text: "保护同伴的勇气和温柔", scores: { action:2, value:4, social:4, approach:2, drive:3 } },
+      { text: "在关键时刻做出正确判断的智慧", scores: { action:1, value:2, social:2, approach:4, drive:2 } }
+    ]
+  }
+];
+
+// ===== 忍者角色数据 =====
+const ninjas = [
+  {
+    id: "naruto",
+    name: "漩涡鸣人",
+    tagline: "\"我绝不放弃，这就是我的忍道！\"",
+    icon: "\u{1F435}",
+    iconBg: "#f4a261",
+    tags: ["热血", "不服输", "重情义", "乐观", "自来熟"],
+    desc: "你就像鸣人一样，是永远燃烧着热情的太阳。面对困难你从不退缩，哪怕被全世界否定也要咬牙坚持。你最看重的是人与人之间的羁绊，愿意为了朋友付出一切。你有时过于冲动，但你的真诚和执着总能感染身边的人。你不是最聪明的那个，但你是最不会被击倒的那个。",
+    proofs: [
+      "面对强敌毫不犹豫地冲上去——正如鸣人面对再不斩、佩恩时从不退缩",
+      "绝不放弃同伴——正如鸣人为了带回佐助执着了数年",
+      "用热情和真诚打动他人——正如鸣人改变了我爱罗、长门等人",
+      "从被排斥到被认可——你相信行动胜于言语，用结果证明自己",
+      "不管多么绝望的处境，都相信「一定有办法」"
+    ],
+    profile: { action:85, value:75, social:80, approach:25, drive:90 }
+  },
+  {
+    id: "sasuke",
+    name: "宇智波佐助",
+    tagline: "\"我要亲手斩断那份羁绊。\"",
+    icon: "\u{1F437}",
+    iconBg: "#6c5ce7",
+    tags: ["冷酷", "追求力量", "独行", "执念", "天才"],
+    desc: "你有着和佐助相似的灵魂——深沉、执着、不甘平庸。你追求极致的力量，认为只有变强才能掌控命运。你习惯独自行动，不愿被感情牵绊，但内心深处其实渴望被理解。你的孤独不是软弱，而是一种选择——为了目标，你可以承受一切。你可能让人难以接近，但了解你的人知道，你背负的远比表现出来的多。",
+    proofs: [
+      "独自追求力量——正如佐助离开木叶追求大蛇丸的力量",
+      "不愿依赖他人——习惯自己扛下所有",
+      "目标坚定到近乎偏执——正如佐助对复仇的执念",
+      "内心其实在意同伴，但选择切断羁绊——正如佐助内心始终无法真正放下第七班",
+      "用冷漠保护自己的脆弱，不轻易展露真心"
+    ],
+    profile: { action:60, value:35, social:20, approach:45, drive:95 }
+  },
+  {
+    id: "kakashi",
+    name: "旗木卡卡西",
+    tagline: "\"打破忍者世界规则的人，我们称之为废物；但不珍惜同伴的人，连废物都不如。\"",
+    icon: "\u{1F43A}",
+    iconBg: "#636e72",
+    tags: ["冷静", "智慧", "重承诺", "慵懒", "深沉"],
+    desc: "你和卡卡西一样，是深藏不露的类型。表面上你可能看起来随意慵懒，但在关键时刻总能展现出惊人的实力和判断力。你经历过失去，所以更加珍惜当下。你对承诺看得极重，说过的话一定会做到。你不会主动表达感情，但会用行动默默守护重要的人。你的成熟和可靠，让身边的人不自觉地信赖你。",
+    proofs: [
+      "关键时刻的冷静判断——正如卡卡西在各种绝境中总能找到对策",
+      "表面慵懒实则深不可测——正如卡卡西总是迟到却从不失手",
+      "对承诺的执着——正如卡卡西带花拜访慰灵碑的习惯从未间断",
+      "不轻易展露全部实力——习惯隐藏自己，只在必要时出手",
+      "经历过失去后更加珍惜同伴——正如卡卡西从带土那里学到的忍道"
+    ],
+    profile: { action:50, value:80, social:55, approach:80, drive:60 }
+  },
+  {
+    id: "hinata",
+    name: "日向雏田",
+    tagline: "\"我……会一直站在你身后。\"",
+    icon: "\u{1F43C}",
+    iconBg: "#a29bfe",
+    tags: ["温柔", "坚韧", "害羞", "勇敢", "守护"],
+    desc: "你和雏田一样，外柔内刚。你可能在人群中不太起眼，甚至有些害羞腼腆，但你的内心有着无比坚韧的力量。你不会主动争抢风头，但当你在乎的人需要你时，你会爆发出连自己都意想不到的勇气。你的温柔不是软弱，而是一种选择——你选择用爱而不是力量去面对这个世界。你的坚持可能无声，但从未动摇。",
+    proofs: [
+      "害羞但关键时刻挺身而出——正如雏田面对佩恩时保护鸣人",
+      "默默守护而非高调表达——正如雏田一直默默注视鸣人",
+      "看似柔弱实则内心坚韧——正如雏田虽被族人看不起但从未放弃",
+      "更愿意在背后支持他人——你的爱是无声的陪伴",
+      "为了守护重要之人可以超越自我——正如雏田在鸣人面前爆发的双狮拳"
+    ],
+    profile: { action:35, value:85, social:60, approach:50, drive:65 }
+  },
+  {
+    id: "gaara",
+    name: "我爱罗",
+    tagline: "\"只为了自己而战，只爱着自己活下去——只要这世上还有我应该守护的人，我就不会消失。\"",
+    icon: "\u{1F33D}",
+    iconBg: "#d63031",
+    tags: ["转变", "守护", "深沉", "孤独", "担当"],
+    desc: "你和我爱罗有着相似的灵魂轨迹——曾经封闭自我，如今选择守护。你可能经历过被孤立、被误解，这让你一度对世界失去信任。但正是这些经历，让你比任何人都懂得被接纳的珍贵。当你找到值得守护的东西后，你会用生命去捍卫。你不是天生的领袖，但你的经历让你成为了最可靠的守护者。你的强大来自于痛苦后的蜕变。",
+    proofs: [
+      "从封闭到守护的转变——正如我爱罗被鸣人打动后成为风影",
+      "用过往的痛苦作为力量的来源——正如我爱罗的沙之盾源于守鹤",
+      "对认可自己的人倍加珍惜——正如我爱罗对鸣人的友情",
+      "承担远超年龄的责任——正如我爱罗年少就任风影",
+      "不惧死亡也要守护重要之物——正如我爱罗面对迪达拉时的选择"
+    ],
+    profile: { action:45, value:70, social:40, approach:55, drive:75 }
+  },
+  {
+    id: "shikamaru",
+    name: "奈良鹿丸",
+    tagline: "\"真麻烦啊……但没办法，我上了。\"",
+    icon: "\u{1F436}",
+    iconBg: "#74b9ff",
+    tags: ["慵懒", "天才", "策略", "责任", "冷静"],
+    desc: "你和鹿丸一样，是「麻烦」挂在嘴边、责任扛在肩上的人。你讨厌麻烦，比起行动更愿意思考，但正是因为你的洞察力，你总能在关键时刻找到最优解。你不是主动出风头的类型，但当没有人站出来时，你会无奈又坚定地接下重任。你的责任感不是来自热情，而是来自清醒——你知道如果自己不做，就没人能做了。",
+    proofs: [
+      "嘴上嫌麻烦，行动从不含糊——正如鹿丸追回佐助时的决断",
+      "擅长策略和全局观——正如鹿丸在中忍考试中展现的棋手思维",
+      "关键时刻总能担起责任——正如鹿丸成为唯一晋升的中忍",
+      "冷静分析局势而非感情用事——你用脑子战斗而非拳头",
+      "看似消极实则可靠——正如鹿丸对阿斯玛的承诺"
+    ],
+    profile: { action:25, value:50, social:45, approach:90, drive:45 }
+  },
+  {
+    id: "itachi",
+    name: "宇智波鼬",
+    tagline: "\"人们总是凭借自己的认知来评判事物，但那未必就是真实。\"",
+    icon: "\u{1F415}",
+    iconBg: "#2d3436",
+    tags: ["隐忍", "牺牲", "智慧", "大义", "深沉"],
+    desc: "你和鼬一样，是愿意背负一切误解的人。你有着超越常人的远见和决断力，能够为了更大的善而承受难以想象的痛苦。你的牺牲不为人知，你的真相被埋在沉默之下，但你从不辩解。你相信行动胜于言语，也相信真正的爱有时意味着放手。你可能看起来冷酷，但你的内心承载着最深沉的温柔——一种不求回报的、孤独的温柔。",
+    proofs: [
+      "为大局甘愿背负骂名——正如鼬灭族后背负叛忍之名",
+      "牺牲自己保护最重要的人——正如鼬为了佐助安排好一切",
+      "沉默承受一切误解——正如鼬到死都没有说出真相",
+      "远见和洞察力超越常人——正如鼬预见政变后果并做出选择",
+      "深沉到极致的爱——正如鼬对佐助的「不管你变成什么样，我都永远爱你」"
+    ],
+    profile: { action:40, value:65, social:30, approach:85, drive:80 }
+  },
+  {
+    id: "rocklee",
+    name: "李洛克",
+    tagline: "\"只要努力，即使不会忍术也能成为优秀的忍者！\"",
+    icon: "\u{1F431}",
+    iconBg: "#00b894",
+    tags: ["努力", "热血", "不屈", "纯粹", "信念"],
+    desc: "你和洛克李一样，是天生的「努力家」。你可能没有最出众的天赋，但你的努力和坚持足以弥补一切差距。你信奉「努力可以超越天才」，而且你是真的在用行动证明这一点。你的纯粹和认真有时候让人哭笑不得，但更多时候让人肃然起敬。在这个追求捷径的世界里，你是最笨也是最了不起的那种人——一步一个脚印，永不停歇。",
+    proofs: [
+      "用努力弥补天赋的不足——正如李在凯老师门下日复一日训练",
+      "哪怕遍体鳞伤也要站起来——正如李在中忍考试中对阵我爱罗",
+      "对信念的绝对忠诚——正如李对「努力超越天才」的信仰",
+      "认真到可爱的纯粹——你对任何事都全力以赴，不懂得偷懒",
+      "即使被告知不可能，也绝不放弃梦想"
+    ],
+    profile: { action:80, value:60, social:55, approach:20, drive:95 }
+  },
+  {
+    id: "jiraiya",
+    name: "自来也",
+    tagline: "\"所谓的忍者，就是能够忍耐到底的人。\"",
+    icon: "\u{1F422}",
+    iconBg: "#e17055",
+    tags: ["豪爽", "传承", "担当", "乐观", "好色"],
+    desc: "你和自来也一样，是外表放浪、内心温暖的大叔型人格。你可能看起来不正经，总是一副嬉皮笑脸的样子，但你是真正能在风雨中撑起一片天的人。你相信传承的力量，愿意将经验和智慧传递给下一代。你经历过失败和遗憾，但从不因此消沉——你选择用笑声和勇气面对一切。你的洒脱不是不在乎，而是看透后的豁达。",
+    proofs: [
+      "表面不正经，关键时刻绝不掉链子——正如自来也面对佩恩时的决绝",
+      "重视传承和教导——正如自来也培养了长门、鸣人等改变忍界的人",
+      "面对失败一笑而过——正如自来也虽多次失败但从未停止前行",
+      "用自己的方式守护世界——正如自来也深入雨隐村刺探情报",
+      "到最后都在相信下一代——正如自来也的遗言对鸣人的期待"
+    ],
+    profile: { action:60, value:65, social:70, approach:50, drive:70 }
+  },
+  {
+    id: "sakura",
+    name: "春野樱",
+    tagline: "\"我不要再做只会哭泣的人了，我要和他们并肩战斗！\"",
+    icon: "\u{1F338}",
+    iconBg: "#fd79a8",
+    tags: ["聪慧", "坚韧", "成长", "关怀", "决断"],
+    desc: "你和樱一样，是不断成长、永不停止进步的人。你可能在起步时并不起眼，但你有着惊人的学习能力和坚定的决心。你愿意直面自己的弱点，然后拼命弥补它。你关心身边的人，但你的爱不是依附——你选择站在他们身边，而不是身后。你可能不是最强的那个，但你是最可靠的后盾——当所有人倒下时，你还在。",
+    proofs: [
+      "从弱小到强大的蜕变——正如樱从只会哭泣到成为医疗忍者的顶点",
+      "直面自己的不足并努力弥补——正如樱在佐助离开后选择拜师纲手",
+      "成为可靠的支撑——正如樱在第四次忍界大战中的关键作用",
+      "感性与理性并存——既重视感情又能冷静战斗",
+      "不管多困难都不再逃避——正如樱从逃避型人格到主动出击的转变"
+    ],
+    profile: { action:50, value:70, social:65, approach:65, drive:70 }
+  }
+];
+
+// ===== 维度名称 =====
+const dimensionNames = {
+  action: "行动力（冲动 ←→ 冷静）",
+  value: "价值取向（理性 ←→ 情感）",
+  social: "社交倾向（内向 ←→ 外向）",
+  approach: "处事方式（直觉 ←→ 策略）",
+  drive: "成长动力（随性 ←→ 执念）"
+};
+
+// ===== 应用状态 =====
+let currentQuestion = 0;
+let answers = new Array(questions.length).fill(null);
+
+// ===== DOM 元素 =====
+const homeView = document.getElementById("homeView");
+const quizView = document.getElementById("quizView");
+const calculatingView = document.getElementById("calculatingView");
+const resultView = document.getElementById("resultView");
+const startButton = document.getElementById("startButton");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+const restartButton = document.getElementById("restartButton");
+const copyResultButton = document.getElementById("copyResultButton");
+const questionProgress = document.getElementById("questionProgress");
+const progressBar = document.getElementById("progressBar");
+const quizTitle = document.getElementById("quizTitle");
+const questionText = document.getElementById("questionText");
+const optionsList = document.getElementById("optionsList");
+const answerHint = document.getElementById("answerHint");
+const copyStatus = document.getElementById("copyStatus");
+
+// ===== 视图切换 =====
+function showView(view) {
+  [homeView, quizView, calculatingView, resultView].forEach(v => v.classList.remove("is-active"));
+  view.classList.add("is-active");
+  window.scrollTo(0, 0);
+}
+
+// ===== 渲染题目 =====
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const idx = currentQuestion + 1;
+  const total = questions.length;
+
+  questionProgress.textContent = `${idx} / ${total}`;
+  progressBar.style.width = `${(idx / total) * 100}%`;
+  quizTitle.textContent = `第 ${idx} 题`;
+  questionText.textContent = q.text;
+
+  optionsList.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-button" + (answers[currentQuestion] === i ? " is-selected" : "");
+    btn.textContent = opt.text;
+    btn.addEventListener("click", () => selectOption(i));
+    optionsList.appendChild(btn);
+  });
+
+  answerHint.textContent = "";
+  prevButton.disabled = currentQuestion === 0;
+  nextButton.textContent = currentQuestion === questions.length - 1 ? "查看结果" : "下一题";
+}
+
+// ===== 选择选项 =====
+function selectOption(index) {
+  answers[currentQuestion] = index;
+  const btns = optionsList.querySelectorAll(".option-button");
+  btns.forEach((btn, i) => btn.classList.toggle("is-selected", i === index));
+  answerHint.textContent = "已选择，可以继续";
+}
+
+// ===== 计算分数 =====
+function calculateScores() {
+  const scores = { action: 0, value: 0, social: 0, approach: 0, drive: 0 };
+  answers.forEach((ans, qi) => {
+    if (ans !== null) {
+      const opt = questions[qi].options[ans];
+      for (const dim in opt.scores) {
+        scores[dim] += opt.scores[dim];
+      }
+    }
+  });
+  // 将原始分数映射到 0~100
+  const maxPerDim = questions.length * 4;
+  for (const dim in scores) {
+    scores[dim] = Math.round((scores[dim] / maxPerDim) * 100);
+  }
+  return scores;
+}
+
+// ===== 匹配忍者 =====
+function matchNinja(scores) {
+  const results = ninjas.map(ninja => {
+    let diff = 0;
+    for (const dim in ninja.profile) {
+      diff += Math.pow(scores[dim] - ninja.profile[dim], 2);
+    }
+    return { ninja, distance: Math.sqrt(diff) };
+  });
+  results.sort((a, b) => a.distance - b.distance);
+  return results;
+}
+
+// ===== 显示结果 =====
+function showResult() {
+  const scores = calculateScores();
+  const results = matchNinja(scores);
+  const primary = results[0];
+  const ninja = primary.ninja;
+
+  // 主匹配
+  document.getElementById("resultIcon").textContent = ninja.icon;
+  document.getElementById("resultIcon").style.background = ninja.iconBg;
+  document.getElementById("resultTitle").textContent = ninja.name;
+  document.getElementById("resultTagline").textContent = ninja.tagline;
+
+  // 标签
+  const tagList = document.getElementById("tagList");
+  tagList.innerHTML = "";
+  ninja.tags.forEach(tag => {
+    const span = document.createElement("span");
+    span.textContent = tag;
+    tagList.appendChild(span);
+  });
+
+  // 性格解读
+  document.getElementById("descText").textContent = ninja.desc;
+
+  // 行为印证
+  const proofList = document.getElementById("proofList");
+  proofList.innerHTML = "";
+  ninja.proofs.forEach(proof => {
+    const li = document.createElement("li");
+    li.textContent = proof;
+    proofList.appendChild(li);
+  });
+
+  // 维度分数
+  const scoreList = document.getElementById("scoreList");
+  scoreList.innerHTML = "";
+  for (const dim in scores) {
+    const val = scores[dim];
+    const item = document.createElement("div");
+    item.innerHTML = `
+      <div class="score-label"><span>${dimensionNames[dim]}</span><span>${val}%</span></div>
+      <div class="score-track"><div class="score-fill" style="width:${val}%"></div></div>
+    `;
+    scoreList.appendChild(item);
+  }
+
+  // 相近忍者
+  const matchListEl = document.getElementById("matchList");
+  matchListEl.innerHTML = "";
+  results.slice(1, 4).forEach(r => {
+    const matchPct = Math.max(0, Math.round(100 - (r.distance / 150) * 100));
+    const item = document.createElement("div");
+    item.className = "match-item";
+    item.innerHTML = `
+      <div class="match-name">${r.ninja.name}（相似度 ${matchPct}%）</div>
+      <p>${r.ninja.tagline}</p>
+    `;
+    matchListEl.appendChild(item);
+  });
+
+  showView(resultView);
+}
+
+// ===== 复制结果 =====
+function copyResult() {
+  const scores = calculateScores();
+  const results = matchNinja(scores);
+  const ninja = results[0].ninja;
+
+  let text = `【忍者性格测试结果】\n`;
+  text += `你是：${ninja.name}\n`;
+  text += `${ninja.tagline}\n\n`;
+  text += `性格标签：${ninja.tags.join("、")}\n\n`;
+  text += `性格解读：\n${ninja.desc}\n\n`;
+  text += `相近忍者：${results.slice(1, 4).map(r => r.ninja.name).join("、")}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    copyStatus.textContent = "已复制到剪贴板";
+    setTimeout(() => { copyStatus.textContent = ""; }, 3000);
+  }).catch(() => {
+    copyStatus.textContent = "复制失败，请手动复制";
+  });
+}
+
+// ===== 事件绑定 =====
+startButton.addEventListener("click", () => {
+  currentQuestion = 0;
+  answers = new Array(questions.length).fill(null);
+  showView(quizView);
+  renderQuestion();
+});
+
+prevButton.addEventListener("click", () => {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  }
+});
+
+nextButton.addEventListener("click", () => {
+  if (answers[currentQuestion] === null) {
+    answerHint.textContent = "请先选择一个选项";
+    return;
+  }
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    showView(calculatingView);
+    setTimeout(() => showResult(), 2000);
+  }
+});
+
+restartButton.addEventListener("click", () => {
+  currentQuestion = 0;
+  answers = new Array(questions.length).fill(null);
+  showView(homeView);
+});
+
+copyResultButton.addEventListener("click", copyResult);
+</script>
+</body>
+</html>
